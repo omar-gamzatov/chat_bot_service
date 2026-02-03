@@ -1,0 +1,20 @@
+services:
+  web-client:
+    build:
+      context: ./web-client
+      dockerfile: Dockerfile
+    ports:
+      - "8092:8092"
+    environment:
+      # Часто нужно для корректного file watching внутри Docker (особенно macOS/Windows)
+      - WATCHPACK_POLLING=true
+      - WATCHPACK_POLLING_INTERVAL=1000
+      # Иногда помогает для сторонних вотчеров/тулов
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      # Исходники на хосте -> в контейнер (для HMR)
+      - .:/app:cached
+      # Чтобы node_modules из контейнера не затирался маунтом проекта
+      - /app/node_modules
+      # Кэш Next.js (чтобы не плодить на хосте и избежать прав)
+      - /app/.next
